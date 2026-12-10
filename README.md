@@ -69,6 +69,8 @@ You may also use URI format to specify SMTP vs LMTP:
     aaron@example.com=lmtp://mail.example.com:2525
     matt@example.com=smtp://127.0.0.1:4242
 
+On a Haraka with the outbound `route` hook, these routes are chosen on every delivery attempt before any `get_mx` plugin runs. Older Haraka versions ask this plugin as a `get_mx` plugin.
+
 # Performance
 
 ## File based

@@ -21,6 +21,7 @@ exports.register = function () {
   }
 
   this.register_hook('rcpt', 'rcpt')
+  this.register_hook('route', 'route')
   this.register_hook('get_mx', 'get_mx')
 }
 
@@ -155,7 +156,22 @@ exports.get_mx_file = function (address, domain, next) {
   next()
 }
 
-exports.get_mx = async function (next, hmail, domain) {
+// on a Haraka with the outbound route hook, asked on every delivery attempt before get_mx
+exports.route = function (next, hmail, route) {
+  this.find_mx(
+    (rc, mx) => (rc === OK ? next(OK, { relay: mx }) : next()),
+    hmail,
+    route.domain,
+  )
+}
+
+// for a Haraka without the route hook
+exports.get_mx = function (next, hmail, domain) {
+  if (hmail?.route) return next() // route already answered
+  this.find_mx(next, hmail, domain)
+}
+
+exports.find_mx = async function (next, hmail, domain) {
   // get email address
   let address = domain.toLowerCase()
   if (hmail && hmail.todo && hmail.todo.rcpt_to && hmail.todo.rcpt_to[0]) {

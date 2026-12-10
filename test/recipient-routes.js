@@ -206,6 +206,45 @@ describe('haraka-plugin-recipient-routes', () => {
     })
   })
 
+  describe('route', () => {
+    beforeEach(file_setup)
+
+    const route = () =>
+      new Promise((resolve) => {
+        plugin.route((rc, changes) => resolve({ rc, changes }), hmail, {
+          domain: 'example.com',
+        })
+      })
+
+    it('relays to the file route', async () => {
+      plugin.route_list = { 'matt@example.com': 'lmtp://mail.example.com:2525' }
+      const { rc, changes } = await route()
+      assert.equal(rc, OK)
+      assert.deepEqual(changes.relay, {
+        exchange: 'mail.example.com',
+        port: '2525',
+        using_lmtp: true,
+      })
+    })
+
+    it('leaves a recipient without a route to get_mx', async () => {
+      plugin.route_list = {}
+      assert.deepEqual(await route(), { rc: undefined, changes: undefined })
+    })
+
+    it('get_mx leaves the domain to route when core has the hook', async () => {
+      plugin.route_list = { 'example.com': '192.168.1.2' }
+      const rc = await new Promise((resolve) => {
+        plugin.get_mx(
+          resolve,
+          { ...hmail, route: { domain: 'example.com' } },
+          'example.com',
+        )
+      })
+      assert.equal(rc, undefined)
+    })
+  })
+
   describe('get_mx redis', () => {
     beforeEach(redis_setup)
 
