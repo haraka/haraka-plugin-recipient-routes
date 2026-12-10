@@ -4,6 +4,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+- feat: answer the route hook
 - test: refactored against test-fixtures 1.7.0
 - fix: insert_route/delete_route use `this.db` presence check
 
